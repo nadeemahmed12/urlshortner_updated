@@ -19,32 +19,34 @@
       <div id="result"></div>
     </div>
     <script>
-      document.getElementById("shorten-btn").addEventListener("click", () => {
-        const url = document.getElementById("url-input").value;
+     const baseUrl =
+    window.location.hostname === "localhost"
+      ? "http://localhost:5000" // yahan apne backend ka local port daalo
+      : window.location.origin; // production pe automatically Render ka URL le lega
 
-        if (url) {
-          fetch("/api/links", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ originalUrl: url }), // Send the URL in the request body
-          })
-            .then((response) => response.json())
-            .then((data) => {
-              console.log(`http://localhost:3000/api/links/${data.shortUrl}`);
-              document.getElementById(
-                "result"
-              ).innerHTML = `Your short link is <a href="http://localhost:3000/api/links/${data.shortUrl}">${data.shortUrl}</a>`;
-              // Handle the response data here
-            })
-            .catch((error) => {
-              console.error("Error:", error);
-            });
-        } else {
-          alert("Please enter a URL");
-        }
-      });
+  document.getElementById("shorten-btn").addEventListener("click", () => {
+    const url = document.getElementById("url-input").value;
+
+    if (url) {
+      fetch("/api/links", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ originalUrl: url }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          const shortFullUrl = `${baseUrl}/api/links/${data.shortUrl}`;
+          document.getElementById("result").innerHTML = `Your short link is <a href="${shortFullUrl}" target="_blank">${shortFullUrl}</a>`;
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+        });
+    } else {
+      alert("Please enter a URL");
+    }
+  });
     </script>
   </body>
 </html>
