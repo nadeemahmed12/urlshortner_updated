@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>shorturl</title>
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <h1>Short URL</h1>
+    <div class="container">
+      <p>Paste the URL to be shortened</p>
+      <div class="shorten-box">
+        <input type="text" placeholder="Enter the link here" id="url-input" />
+        <button id="shorten-btn">Shorten URL</button>
+      </div>
+      <br />
+      <br />
+      <div id="result"></div>
+    </div>
+    <script>
+      document.getElementById("shorten-btn").addEventListener("click", () => {
+        const url = document.getElementById("url-input").value;
+
+        if (url) {
+          fetch("/api/links", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ originalUrl: url }), // Send the URL in the request body
+          })
+            .then((response) => response.json())
+            .then((data) => {
+              console.log(`http://localhost:3000/api/links/${data.shortUrl}`);
+              document.getElementById(
+                "result"
+              ).innerHTML = `Your short link is <a href="http://localhost:3000/api/links/${data.shortUrl}">${data.shortUrl}</a>`;
+              // Handle the response data here
+            })
+            .catch((error) => {
+              console.error("Error:", error);
+            });
+        } else {
+          alert("Please enter a URL");
+        }
+      });
+    </script>
+  </body>
+</html>
